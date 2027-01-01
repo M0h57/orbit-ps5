@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e12"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Orbit · PS5 game library</title>
+<link rel="icon" href="orbit.svg"><link rel="stylesheet" href="style.css">
+<script src="catalog.js" defer></script><script src="app.js" defer></script></head>
+<body>
+<header><div class="wrap top">
+<a href="./" class="brand"><img src="orbit.svg" width="38" height="38" alt="">Orbit</a>
+<nav aria-label="Library views"><button data-tab="all" class="active"><i data-i="layers"></i>Library</button><button data-tab="changes"><i data-i="clock"></i>Updates</button><button data-tab="saved"><i data-i="heart"></i>Saved <small id="nSaved">0</small></button></nav>
+<button id="sync" title="Check for updates" aria-label="Check for updates"><span id="led"></span><span id="status" role="status">Checking…</span><i data-i="refresh"></i></button>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow"><b>///</b> PS5 &nbsp; / &nbsp; EXFAT</div>
+<h1>Game library</h1>
+<div class="finder"><label><i data-i="search"></i><input id="q" placeholder="Search by title or PPSA ID" aria-label="Search by title or PPSA ID" autocomplete="off" type="search"><kbd>/</kbd></label>
+<button id="random" title="Pick a random game" aria-label="Pick a random game"><i data-i="shuffle"></i><span>Shuffle</span></button></div>
+</section>
+<section id="tools">
+<div class="heading"><h2 id="heading">All games</h2><span id="total" aria-live="polite"></span></div>
+<div class="filters">
+<label class="sel"><i data-i="sort"></i><select id="order" aria-label="Sort games"><option value="source">Source order</option><option value="recent">Last changed</option><option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="large">Largest first</option><option value="small">Smallest first</option></select><i data-i="down"></i></label>
+<button id="filter" aria-controls="tray" aria-expanded="false"><i data-i="filter"></i>Filters<span id="nf"></span></button>
+<div id="views"><button aria-label="Grid view" title="Grid view" data-view="grid"><i data-i="grid"></i></button><button aria-label="List view" title="List view" data-view="list"><i data-i="list"></i></button></div>
+</div></section>
+<div id="tray" hidden>
+<label>Region<select id="region"><option value="">All regions</option></select></label>
+<label>Firmware tag<select id="fw"><option value="">All firmware</option></select></label>
+<label>Edition<select id="type"><option value="">All editions</option><option value="pkg">FPKG</option><option value="dlc">DLC</option><option value="bp">Backport</option></select></label>
+<label>Size<select id="size"><option value="">Any size</option><option value="1">Under 10 GB</option><option value="2">10–50 GB</option><option value="3">Over 50 GB</option></select></label>
+<button id="reset">Clear filters</button></div>
+<p id="notice" hidden></p><div id="games"></div>
+<section id="empty" hidden><h3></h3><p></p><button>All games</button></section>
+<button id="more" hidden>Load more</button>
+</main>
+<footer class="wrap"><span>Orbit &nbsp; / &nbsp; Independent PS5 index</span><a href="https://pippo26442999.github.io/.exFAT/" target="_blank" rel="noopener">Catalog by Pippo <i data-i="out"></i></a><a href="https://github.com/M0h57/orbit-ps5">GitHub <i data-i="out"></i></a></footer>
+<dialog id="details"><button id="close" aria-label="Close details"><i data-i="x"></i></button><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
