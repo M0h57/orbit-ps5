@@ -4,7 +4,7 @@
 <stop stop-color="#211e38"/><stop offset=".28" stop-color="#754059"/><stop offset=".5" stop-color="#f47555"/><stop offset=".72" stop-color="#ffb965"/><stop offset="1" stop-color="#b53c4e"/></linearGradient>
 <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff8b0"/><stop offset="1" stop-color="#ff9840"/></linearGradient>
 <radialGradient id="light"><stop stop-color="#ffa950"/><stop offset="1" stop-color="#ff7352" stop-opacity="0"/></radialGradient>
-<linearGradient id="fade"><stop stop-color="#11131e"/><stop offset="1" stop-color="#11131e" stop-opacity="0"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#151522"/><stop offset=".57" stop-color="#151522"/><stop offset="1" stop-color="#11131e" stop-opacity="0"/></linearGradient>
 <path id="pine" d="M0 0l-3 15 2-1-5 10 3-1-6 9 5-1-7 11 5-2-7 11 6-2-7 9 12-3v9h4v-9l12 4-7-11 6 3-8-12 6 3-7-12 5 2-6-10 3 1-5-11 2 2z"/>
 <g id="wood"><use href="#pine" transform="translate(0 16) scale(.75)"/><use href="#pine" x="14"/><use href="#pine" transform="translate(26 22) scale(.65)"/><use href="#pine" transform="translate(35 8) scale(.92)"/><use href="#pine" transform="translate(51 18) scale(.75)"/></g>
 <g id="forest"><use href="#wood"/><use href="#wood" transform="translate(57 -9) scale(1.18)"/><use href="#wood" x="124"/><use href="#wood" x="178" y="3"/></g>
