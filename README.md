@@ -10,7 +10,7 @@ Orbit is an independent, mobile-friendly index of public metadata from [Pippo’
 - Filter by region, firmware tag, edition or size. Firmware filters match a listed tag and do not guarantee compatibility.
 - Tap a heart to save on this browser. Shuffle picks from the filtered games.
 - Open Updates to see additions and changes since the first snapshot. Times show when Orbit first detected each change. The initial snapshot does not mark existing listings as new.
-- Open a listing to copy its ID and visit the original site. The source manages access.
+- Open a listing and choose a host under the desired release type. Orbit reads the original protected links into browser memory during the live check. Each opens in a separate tab with Pippo’s access controls intact. If the live source is unavailable, use **Retry links** in the listing.
 
 ## Automatic updates
 

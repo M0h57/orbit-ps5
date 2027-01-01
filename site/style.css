@@ -12,3 +12,13 @@ dialog{width:min(640px,94%);border:1px solid #363741;background:#18191f;color:wh
 @media(max-width:540px){#games{grid-template-columns:repeat(2,minmax(0,1fr))}.hero:before{background-position:76% center}.hero{padding:22px 15px 17px}h1{font-size:34px;margin-bottom:35px}.sel select{width:141px}.meta b{font-size:10px}.list .meta{gap:6px}.list .art{width:59px}.list .open{gap:10px}.list .mark{right:10px}#views button{width:31px}}
 @media(max-width:375px){.sel i:first-child{display:none}.sel select{padding-left:8px;width:121px}#filter{padding:0 7px}.filters{gap:4px}.meta{font-size:10px}.finder label{padding:0 7px}.finder input::placeholder{font-size:12px}.meta em{max-width:42px;overflow:hidden}.list .open{padding-right:30px}h1{font-size:29px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#releaseLinks{clear:both;margin-top:17px;border-top:1px solid #35363e}
+#releaseLinks h3{margin:15px 0 8px;font-weight:650}
+.mirrors{display:flex;flex-wrap:wrap;gap:8px}
+.mirrors a,#retry{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #664439;border-radius:9px;background:#322520;color:#ffa780;font-size:13px;font-weight:700;padding:0 13px;min-height:41px}
+.mirrors a:hover,.mirrors a:focus-visible,#retry:hover{background:var(--hot);color:#1a1010}
+.mirrors svg{width:15px;height:15px}
+#retry{margin-top:12px}
+#body #releaseLinks p{font-size:13px}
+#body .actions{margin-top:16px}
+@media(max-width:540px){.mirrors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mirrors a{padding:0 4px;font-size:12px;gap:4px;min-height:44px}dialog{max-height:90dvh}}

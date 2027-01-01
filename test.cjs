@@ -20,3 +20,15 @@ test('detect additions, source-only edits, reordering and removals',()=>{
 test('reject malformed data',()=>{
   for(const data of [[],[{}],null,[a,a,a],[{title:'A',tags:[null]}]]) assert.throws(()=>merge(data));
 });
+const {links}=require('./site/catalog.js');
+test('preserve original protected links, separate formats and reject unexpected URLs',()=>{
+  const href='https://pippo26442999.github.io/library-decrypt/decrypt-public.html#example';
+  const legacy='https://pippo26442999.github.io/link-lock-pippo/#test';
+  const record={...a,dump_data:href,fpkg_viki:legacy,dlc_filek:href,backport4xx_data:href,
+    dump_viki:'https://elsewhere.invalid/#example',dump_buzz:'javascript:alert(0)',fix_vault:href.replace('.io/','.io.invalid/')};
+  const groups=links(record);
+  assert.deepEqual(groups.map(x=>x.label),['Dump','Backport 4.xx','FPKG','DLC']);
+  assert.deepEqual(groups.flatMap(x=>x.hosts.map(h=>h.href)),[href,href,legacy,href]);
+  assert.deepEqual(links({akia_url:legacy}),[{label:'Downloads',hosts:[{host:'AKIA',href:legacy}]}]);
+  assert(!JSON.stringify(merge([record])).includes(href));
+});

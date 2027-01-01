@@ -82,14 +82,30 @@ function render(reset=true){
  $('#empty h3').textContent=empty[0];$('#empty p').textContent=empty[1];
  refreshHearts();
 }
+let liveLinks=null;
+function showLinks(g){
+ const target=$('#releaseLinks');
+ if(!target)return;
+ const groups=liveLinks?.get(g.key);
+ if(!groups){
+   target.innerHTML=reading?'<p>Loading links…</p>':'<p>Live links unavailable. The saved catalog still works.</p><button id="retry">Retry links</button>';
+   if(!reading)$('#retry').onclick=()=>check(false,true);
+   return;
+ }
+ if(!groups.length){target.innerHTML='<p>No supported links for this release.</p>';return}
+ target.innerHTML=groups.map(({label,hosts})=>'<section><h3>'+esc(label)+'</h3><div class="mirrors">'+
+    hosts.map(({host,href})=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(href)+'" aria-label="'+esc(label+' · '+host)+'">'+esc(host)+icon('out')+'</a>').join('')+
+    '</div></section>').join('')+'<p>Each host opens Pippo’s protected link in a new tab.</p>';
+}
 function show(i){
  const g=games[i];if(!g)return;
  $('#body').innerHTML=art(g)+'<h2 id="title">'+esc(g.title)+'</h2><div class="facts">'+g.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
  '<p>'+esc([g.size&&'Size '+g.size,g.pkgSize&&'FPKG '+g.pkgSize,g.dlc&&'DLC listed'].filter(Boolean).join('  ·  '))+'</p>'+
  (g.changed?'<p>'+esc(g.event)+' in Orbit on '+new Date(g.changed).toLocaleString()+'</p>':'')+
- '<p>Use the title or ID to find this listing on Pippo’s site. Access is managed there.</p><div class="actions"><a href="https://pippo26442999.github.io/.exFAT/" target="_blank" rel="noopener" class="primary">Open Pippo '+icon('out')+'</a><button id="copy">Copy '+(g.id?'ID':'title')+'</button><button data-save="'+g.i+'">'+icon('heart')+'<span></span></button></div>';
+ '<div id="releaseLinks" aria-live="polite"></div><div class="actions"><button id="copy">Copy '+(g.id?'ID':'title')+'</button><button data-save="'+g.i+'">'+icon('heart')+'<span></span></button></div>';
+ showLinks(g);$('#details').dataset.index=g.i;
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(g.id||g.title);$('#copy').textContent='Copied'}catch{$('#copy').textContent=g.id||g.title}};
- refreshHearts();$('#details').setAttribute('aria-labelledby','title');$('#details').showModal();
+ refreshHearts();$('#details').setAttribute('aria-labelledby','title');if(!$('#details').open)$('#details').showModal();$('#details').scrollTop=0;
 }
 function clearFilters(){for(const id of filterIds)$('#'+id).value=''}
 function switchTab(t){
@@ -118,14 +134,24 @@ $('#more').onclick=()=>{const start=limit;limit+=36;$('#games').insertAdjacentHT
 $('#q').oninput=()=>render();
 $$('select').forEach(el=>el.onchange=()=>render());
 document.onkeydown=e=>{if(e.key==='/'&&!$('#details').open&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();$('#q').focus()}};
-async function check(manual=false){
- if(reading||$('#details').open)return;
+async function check(manual=false,retry=false){
+ if(reading||($('#details').open&&!retry))return;
  reading=true;lastCheck=Date.now();$('#sync').disabled=true;$('#status').textContent='Checking…';
+ if(retry)showLinks(games[$('#details').dataset.index]);
  try{
   const data=await OrbitCatalog.get();
   const next=OrbitCatalog.merge(data,snapshot);
   const changed=next.updated!==snapshot?.updated;
-  if(changed){if($('#details').open)$('#details').close();accept(next)}
+  liveLinks=new Map(next.items.map((g,i)=>[g.key,OrbitCatalog.links(data[i])]));
+  if(changed){
+   const dialog=$('#details');
+   const key=dialog.open?games[dialog.dataset.index]?.key:null;
+   accept(next);
+   if(key){
+    const index=games.findIndex(g=>g.key===key);
+    if(index>=0) show(index);else dialog.close();
+   }
+  }
   $('#led').className='ok';$('#status').textContent='Up to date';
   $('#sync').title='Last checked '+new Date().toLocaleString()+' · Check again';
   if(manual)toast(changed?'Catalog updated':'No new changes');
@@ -134,7 +160,10 @@ async function check(manual=false){
   $('#sync').title=snapshot?'Live check failed. Showing catalog from '+new Date(snapshot.updated).toLocaleString():'Retry loading the catalog';
   if(!snapshot){$('#empty').hidden=false;$('#empty h3').textContent='Catalog unavailable';$('#empty p').textContent='Check your connection and retry sync.'}
   if(manual)toast($('#sync').title);
- }finally{reading=false;$('#sync').disabled=false}
+ }finally{
+  reading=false;$('#sync').disabled=false;
+  if($('#details').open)showLinks(games[$('#details').dataset.index]);
+ }
 }
 $('#sync').onclick=()=>check(true);
 function auto(){if(!document.hidden&&Date.now()-lastCheck>=600000)check()}

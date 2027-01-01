@@ -42,11 +42,32 @@ const OrbitCatalog = (() => {
     });
     return {updated:dirty ? now : last.updated,items};
   }
+  // Keep each public, protected link intact. Never add links to the Git snapshot.
+  function links(record) {
+    const groups = [
+      ['dump','Dump'],['standard','Standard'],['backport','Backport'],
+      ['backport4xx','Backport 4.xx'],['backport7xx','Backport 7.xx'],
+      ['fpkg','FPKG'],['fpkg_standard','FPKG · Standard'],['fpkg_backport','FPKG · Backport'],
+      ['dlc','DLC'],['fix','Fix'],['','Other links']
+    ];
+    const result=[];
+    for(const [type,label] of groups){
+      const hosts=[];
+      for(const host of ['akia','viki','data','filek','filed','vault','buzz']){
+        const href=record[type?type+'_'+host:host+'_url'];
+        if(typeof href!=='string'||!/^https:\/\/pippo26442999\.github\.io\/(?:library-decrypt\/decrypt-public\.html|link-lock-pippo\/)#[^\s"<>]+$/.test(href))continue;
+        hosts.push({host:host.toUpperCase(),href});
+      }
+      if(hosts.length)result.push({label,hosts});
+    }
+    if(result.length===1 && result[0].label==='Other links')result[0].label='Downloads';
+    return result;
+  }
   async function get(url=source) {
     const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(25000),credentials:'omit',referrerPolicy:'no-referrer'});
     if (!r.ok) throw Error('HTTP '+r.status);
     return r.json();
   }
-  return {get,merge,parse,source,imageRoot};
+  return {get,merge,parse,source,imageRoot,links};
 })();
 if (typeof module!=='undefined') module.exports=OrbitCatalog;
