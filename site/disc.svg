@@ -6,7 +6,7 @@
  <path id="star" fill="#191918" d="M0-29C2-6 5-3 27 0 5 2 2 5 0 29-2 5-5 2-27 0-5-3-2-6 0-29Z"/>
 </defs>
 <path stroke="#1b1b19" stroke-width="1.4" d="M45 212h96m-122 7h168M39 226h130m-95 7h45M568 32h72M547 39h78M558 46h38"/>
-<g transform="translate(387 131) rotate(-21) scale(1 .55)">
+<g transform="translate(380 127) rotate(-18) scale(.88 .39)">
  <circle cy="18" r="238" fill="#191918"/>
  <circle r="238" fill="#ff4e21" stroke="#181817" stroke-width="2"/>
  <use href="#grooves"/><use href="#grooves" transform="scale(.815)"/><use href="#grooves" transform="scale(.655)"/>

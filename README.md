@@ -20,7 +20,7 @@ Orbit is an independent, mobile-friendly index of public metadata from [Pippo’
 
 The [workflow](.github/workflows/catalog.yml) checks the source at minutes 13 and 43 of every hour. It writes only changed metadata to `site/catalog.json`, commits that file on main and publishes the site with GitHub Pages. No personal access token or server is required. UI changes stay independent of the upstream code.
 
-When Pippo adds a game or changes a link in the source catalog, Orbit detects that record on the next successful check. Only supported host fields and the original protected link formats appear in the details. Links added only to other pages are outside this feed.
+When Pippo adds a game or changes a link in the source catalog, Orbit detects that record on the next successful check. New host names are detected automatically when they follow the current field naming pattern and use the original protected link formats. A different schema or destination needs a parser update. Links added only to other pages are outside this feed.
 
 The browser starts with the published snapshot and checks the source on load and every ten minutes while visible. Tap the sync icon to check immediately. A failed live check leaves the last loaded catalog available. An upstream rename may appear as a new listing because some different titles share a PPSA ID.
 

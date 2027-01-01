@@ -51,9 +51,17 @@ const OrbitCatalog = (() => {
       ['dlc','DLC'],['fix','Fix'],['','Other links']
     ];
     const result=[];
+    // Recognize new host names in existing fields without accepting new destinations.
+    const known=['akia','viki','data','filek','filed','vault','buzz'];
+    const hostsSeen=new Set(known);
+    for(const key of Object.keys(record)){
+      const host=key.match(/^(?:dump|standard|backport(?:4xx|7xx)?|fpkg(?:_standard|_backport)?|dlc|fix)_([a-z0-9-]{1,20})$/)?.[1]
+        ||key.match(/^([a-z0-9-]{1,20})_url$/)?.[1];
+      if(host && host!=='size')hostsSeen.add(host);
+    }
     for(const [type,label] of groups){
       const hosts=[];
-      for(const host of ['akia','viki','data','filek','filed','vault','buzz']){
+      for(const host of hostsSeen){
         const href=record[type?type+'_'+host:host+'_url'];
         if(typeof href!=='string'||!/^https:\/\/pippo26442999\.github\.io\/(?:library-decrypt\/decrypt-public\.html|link-lock-pippo\/)#[^\s"<>]+$/.test(href))continue;
         hosts.push({host:host.toUpperCase(),href});

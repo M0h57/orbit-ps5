@@ -63,3 +63,9 @@ test('an added host on an existing game updates it without changing its key',()=
   assert.equal(links(changed)[0].hosts[0].href,newUrl);
   assert(!JSON.stringify(second).includes(newUrl));
 });
+test('new host names follow the same catalog pattern and retain source restrictions',()=>{
+  const href='https://pippo26442999.github.io/library-decrypt/decrypt-public.html#sample';
+  const result=links({dump_example:href,fpkg_example:href,example_url:href,dlc_external:'https://different.example/'});
+  assert.deepEqual(result.map(g=>g.label),['Dump','FPKG','Other links']);
+  assert(result.every(g=>g.hosts.length===1 && g.hosts[0].host==='EXAMPLE' && g.hosts[0].href===href));
+});
