@@ -1,2 +1,35 @@
-# orbit-ps5
-PS5 catalog with automatic updates
+# Orbit · PS5 game library
+
+[Open Orbit](https://m0h57.github.io/orbit-ps5/) · [Check the latest sync](https://github.com/M0h57/orbit-ps5/actions/workflows/catalog.yml)
+
+Orbit is an independent, mobile-friendly index of public metadata from [Pippo’s catalog](https://github.com/Pippo26442999/.exFAT). The interface and artwork for the header are original. Game cover images load from the upstream host. Orbit does not mirror game files, download URLs, passwords or the original site code.
+
+## Using Orbit
+
+- Search titles, tags or PPSA IDs. Press / to focus the search box.
+- Filter by region, firmware tag, edition or size. Firmware filters match a listed tag and do not guarantee compatibility.
+- Tap a heart to save on this browser. Shuffle picks from the filtered games.
+- Open Updates to see additions and changes since the first snapshot. Times show when Orbit first detected each change. The initial snapshot does not mark existing listings as new.
+- Open a listing to copy its ID and visit the original site. The source manages access.
+
+## Automatic updates
+
+The [workflow](.github/workflows/catalog.yml) checks the source at minutes 13 and 43 of every hour. It writes only changed metadata to `site/catalog.json`, commits that file on main and publishes the site with GitHub Pages. No personal access token or server is required. UI changes stay independent of the upstream code.
+
+The browser starts with the published snapshot and checks the source on load and every ten minutes while visible. Tap the sync icon to check immediately. A failed live check leaves the last loaded catalog available. An upstream rename may appear as a new listing because some different titles share a PPSA ID.
+
+GitHub may delay scheduled checks or disable schedules after 60 days without repository activity. To refresh or republish, open Actions, choose **Sync catalog and publish Orbit**, then **Run workflow** on main. Under Settings → Pages, keep Source set to GitHub Actions.
+
+The job rejects malformed or empty data and stops if more than a quarter of the catalog disappears. Only select the large-removal override for a manual run after confirming the change upstream. If the source changes format, update `site/catalog.js` and run the tests before deploying.
+
+## Local development
+
+Use Node.js 22 or newer. No package installation is needed.
+
+```sh
+node --test test.cjs
+node sync.cjs
+python3 -m http.server 8000 --directory site
+```
+
+Open [localhost](http://localhost:8000). The sync command writes a local snapshot and does not push anything.
