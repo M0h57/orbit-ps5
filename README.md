@@ -1,4 +1,4 @@
-# Orbit · PS5 game library
+# Orbit 
 
 [Open Orbit](https://m0h57.github.io/orbit-ps5/) · [Check the latest sync](https://github.com/M0h57/orbit-ps5/actions/workflows/catalog.yml)
 
