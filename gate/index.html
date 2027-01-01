@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f4ed"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Orbit · Private library</title>
+<link rel="icon" href="orbit.svg"><link rel="stylesheet" id="lockStyle" href="lock.css?v=1">
+<script src="box.js?v=1" defer></script><script src="unlock.js?v=1" defer></script>
+</head>
+<body>
+<main id="gate">
+ <div class="mast"><strong>Orbit</strong><span>PRIVATE LIBRARY</span></div>
+ <img class="artwork" src="disc.svg" width="440" height="180" alt="">
+ <form id="access" method="post">
+  <h1>Unlock Orbit</h1>
+  <input name="username" value="Orbit" autocomplete="username" hidden>
+  <label for="password">Password</label>
+  <div class="secret"><input id="password" name="password" type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false"><button id="reveal" type="button" aria-label="Show password">Show</button></div>
+  <label class="keep"><input id="remember" type="checkbox" checked> Remember this browser</label>
+  <button id="submit" type="submit">Unlock</button>
+  <p id="message" role="status" aria-live="polite"></p>
+ </form>
+ <noscript>Enable JavaScript to open Orbit.</noscript>
+</main>
+</body></html>

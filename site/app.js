@@ -254,6 +254,6 @@ function auto(){if(!document.hidden&&Date.now()-lastCheck>=600000)check()}
 setInterval(auto,30000);document.addEventListener('visibilitychange',auto);
 (async()=>{
  toggleView(view);switchTab('all');
- try{accept(await OrbitCatalog.get('./catalog.json'))}catch{}
+ if(window.orbitInitial){accept(window.orbitInitial);delete window.orbitInitial}
  await check();
 })();

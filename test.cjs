@@ -69,3 +69,37 @@ test('new host names follow the same catalog pattern and retain source restricti
   assert.deepEqual(result.map(g=>g.label),['Dump','FPKG','Other links']);
   assert(result.every(g=>g.hosts.length===1 && g.hosts[0].host==='EXAMPLE' && g.hosts[0].href===href));
 });
+const {stateOf,update}=require('./sync.cjs');
+test('sync state keeps update events across reorders, never publishes listing fields',()=>{
+ const first=merge([a,b],null,10),state=stateOf(first);
+ assert.deepEqual(update([a,b],state,11),first);
+ assert.equal(update([b,a],state,12).items[0].changed,0);
+ assert.equal(update([{...a,dump_data:'new'},b],state,13).items[0].event,'Updated');
+ assert.equal(update([a,b,{...a,title:'C'}],state,14).items[2].event,'New');
+ assert.throws(()=>update([b],state,15));
+ assert(!JSON.stringify(state).includes('PPSA12345'));
+});
+test('an encrypted build rejects incorrect passwords and accepts the same stored key across updates',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const box=require('./gate/box.js'),pack=require('./pack.cjs');
+ const target=fs.mkdtempSync(path.join(os.tmpdir(),'orbit-check-'));
+ t.after(()=>fs.rmSync(target,{recursive:true,force:true}));
+ const temp=crypto.randomUUID();
+ const info=await box.create(temp);
+ const first=await pack(merge([a],null),info,target);
+ await assert.rejects(()=>box.unlock('invalid',info));
+ const key=await box.unlock(temp,info);
+ assert(!key.extractable);
+ const app=await box.open(first,key);
+ assert.equal(app.catalog.items.length,1);
+ assert(app.html.includes('id="lock"'));
+ new (require('node:vm').Script)(app.code);
+ const second=await pack(merge([a,b],null),info,target);
+ assert.equal((await box.open(second,structuredClone(key))).catalog.items.length,2);
+ const files=fs.readdirSync(target);
+ for(const name of ['catalog.json','app.js','catalog.js','pages.js','design.js'])assert(!files.includes(name));
+ for(const name of files){
+   const text=fs.readFileSync(path.join(target,name),'utf8');
+   assert(!text.includes(temp)&&!text.includes('PPSA12345')&&!text.includes('id="games"'));
+ }
+});

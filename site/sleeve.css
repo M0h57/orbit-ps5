@@ -125,3 +125,7 @@
 
 [data-design=sleeve] .mirrors a{overflow-wrap:anywhere}
 @media(max-width:440px){#jump label{gap:2px}#jump button{min-width:30px}.settings{gap:9px}#tray{grid-template-columns:repeat(2,minmax(0,1fr))}.mirrors a{overflow-wrap:anywhere}}
+#lock{font-size:13px;min-height:38px;gap:5px}
+@media(max-width:1060px){#lock span{display:none}.settings{gap:12px}#lock{width:32px}}
+@media(max-width:815px){#sync #status{display:none}.top{column-gap:14px}.settings{gap:8px}}
+@media(max-width:370px){#design{padding:0 7px;gap:4px}.settings{gap:5px}.top{column-gap:4px}#design svg{display:none}}
