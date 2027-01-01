@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none">
+<defs>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle r="1.1" cx="2.5" cy="2.5" fill="#1b1b19"/></pattern>
+ <pattern id="bars" width="33" height="30" patternUnits="userSpaceOnUse"><path stroke="#191918" d="M1 0v30m5-30v30m3-30v30m3-30v30m6-30v30m8-30v30m5-30v30"/><path stroke="#191918" stroke-width="3" d="M15 0v30m7-30v30m6-30v30"/></pattern>
+ <g id="grooves" stroke="#1c1c19" stroke-width=".9"><circle r="219"/><circle r="215"/><circle r="211"/><circle r="207"/><circle r="203"/><circle r="199"/><circle r="195"/><circle r="191"/><circle r="187"/></g>
+ <path id="star" fill="#191918" d="M0-29C2-6 5-3 27 0 5 2 2 5 0 29-2 5-5 2-27 0-5-3-2-6 0-29Z"/>
+</defs>
+<path stroke="#1b1b19" stroke-width="1.4" d="M45 212h96m-122 7h168M39 226h130m-95 7h45M568 32h72M547 39h78M558 46h38"/>
+<g transform="translate(387 131) rotate(-21) scale(1 .55)">
+ <circle cy="18" r="238" fill="#191918"/>
+ <circle r="238" fill="#ff4e21" stroke="#181817" stroke-width="2"/>
+ <use href="#grooves"/><use href="#grooves" transform="scale(.815)"/><use href="#grooves" transform="scale(.655)"/>
+ <path fill="url(#dots)" d="M-235 0a235 235 0 0 1 124-207L0 0ZM235 0A235 235 0 0 1 111 207L0 0Z"/>
+ <path fill="#ff6636" opacity=".55" d="M-174-158A235 235 0 0 1-92-216L0 0zm348 316A235 235 0 0 1 92 216L0 0z"/>
+ <circle r="111" stroke="#191918" stroke-width="2"/>
+ <circle r="92" fill="#191918"/>
+ <circle r="83" stroke="#f6f4ed" stroke-width="1.5"/>
+ <circle r="65" fill="#f6f4ed"/>
+ <circle r="48" stroke="#191918" stroke-width="1.4"/>
+ <circle r="33" fill="#191918"/>
+ <ellipse cy="4" rx="25" ry="22" fill="#f6f4ed"/>
+</g>
+<path d="M36 182c12 64 545-91 587-155" stroke="#191918" stroke-width="2.7"/>
+<path d="M102 200C291 176 553 74 612 41" stroke="#f6f4ed" stroke-width="2"/>
+<path fill="#191918" d="M35 183Q20 154 155 116L86 142Q33 163 35 183Z"/>
+<use href="#star" x="138" y="86"/><use href="#star" transform="translate(174 61) scale(.51)"/>
+<use href="#star" transform="translate(530 200) scale(.65)"/>
+<path fill="url(#bars)" d="M561 221H639V241H561Z"/>
+<path stroke="#191918" stroke-width="1.6" d="M76 45h13m-6.5-6.5v13m137 177h14m-7-7v14m376-81h13m-6.5-6.5v13"/>
+</svg>

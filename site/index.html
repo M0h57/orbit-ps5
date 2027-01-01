@@ -1,26 +1,31 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-design="sleeve"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d0e12"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Orbit · PS5 game library</title>
-<link rel="icon" href="orbit.svg"><link rel="stylesheet" href="style.css?v=2">
-<script src="catalog.js?v=2" defer></script><script src="app.js?v=2" defer></script></head>
+<script src="design.js?v=3"></script>
+<link rel="icon" href="orbit.svg"><link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="sleeve.css?v=3">
+<script src="pages.js?v=3" defer></script><script src="catalog.js?v=3" defer></script><script src="app.js?v=3" defer></script></head>
 <body>
 <header><div class="wrap top">
 <a href="./" class="brand"><img src="orbit.svg" width="38" height="38" alt="">Orbit</a>
 <nav aria-label="Library views"><button data-tab="all" class="active"><i data-i="layers"></i>Library</button><button data-tab="changes"><i data-i="clock"></i>Updates</button><button data-tab="saved"><i data-i="heart"></i>Saved <small id="nSaved">0</small></button></nav>
-<button id="sync" title="Check for updates" aria-label="Check for updates"><span id="led"></span><span id="status" role="status">Checking…</span><i data-i="refresh"></i></button>
+<div class="settings"><button id="sync" title="Check for updates" aria-label="Check for updates"><span id="led"></span><span id="status" role="status">Checking…</span><i data-i="refresh"></i></button><button id="design" type="button">Classic</button></div>
 </div></header>
 <main class="wrap">
 <section class="hero">
 <div class="eyebrow"><b>///</b> PS5 &nbsp; / &nbsp; EXFAT</div>
-<h1>Game library</h1>
+<h1>Game library</h1><div class="disc" aria-hidden="true"></div>
 <div class="finder"><label><i data-i="search"></i><input id="q" placeholder="Search by title or PPSA ID" aria-label="Search by title or PPSA ID" autocomplete="off" type="search"><kbd>/</kbd></label>
 <button id="random" title="Pick a random game" aria-label="Pick a random game"><i data-i="shuffle"></i><span>Shuffle</span></button></div>
 </section>
 <section id="tools">
-<div class="heading"><h2 id="heading">All games</h2><span id="total" aria-live="polite"></span></div>
+<div class="heading"><h2 id="heading" tabindex="-1">All games</h2><span id="total" aria-live="polite"></span></div>
+<div id="jump" role="group" aria-label="Page navigation" hidden><button id="prev" aria-label="Previous page"><i data-i="left"></i></button>
+<label>Page <select aria-label="Go to page" id="pageNumber"></select> <span>of <span id="pageCount"></span></span></label>
+<button id="next" aria-label="Next page"><i data-i="right"></i></button></div>
 <div class="filters">
 <label class="sel"><i data-i="sort"></i><select id="order" aria-label="Sort games"><option value="source">Source order</option><option value="recent">Last changed</option><option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="large">Largest first</option><option value="small">Smallest first</option></select><i data-i="down"></i></label>
 <button id="filter" aria-controls="tray" aria-expanded="false"><i data-i="filter"></i>Filters<span id="nf"></span></button>
@@ -34,7 +39,7 @@
 <button id="reset">Clear filters</button></div>
 <p id="notice" hidden></p><div id="games"></div>
 <section id="empty" hidden><h3></h3><p></p><button>All games</button></section>
-<button id="more" hidden>Load more</button>
+<div id="pager" role="navigation" aria-label="Game pages" hidden><span id="range" aria-live="polite"></span><div id="numbers"></div></div>
 </main>
 <footer class="wrap"><span>Orbit &nbsp; / &nbsp; Independent PS5 index</span><a href="https://pippo26442999.github.io/.exFAT/" target="_blank" rel="noopener">Catalog by Pippo <i data-i="out"></i></a><a href="https://github.com/M0h57/orbit-ps5">GitHub <i data-i="out"></i></a></footer>
 <dialog id="details"><button id="close" aria-label="Close details"><i data-i="x"></i></button><div id="body"></div></dialog>

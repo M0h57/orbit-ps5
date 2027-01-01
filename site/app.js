@@ -2,6 +2,9 @@
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const icons={
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',
+ moon:'M20.5 14.3A9 9 0 0 1 9.7 3.5a9 9 0 1 0 10.8 10.8Z',
+ sun:'M7 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
  layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
  clock:'M3 12a9 9 0 1 0 9-9 9 9 0 0 0-9 9M12 7v5l3 2',
  heart:'M20.8 5.6a5.6 5.6 0 0 0-8 0L12 6.5l-.9-.9a5.6 5.6 0 0 0-8 8L12 22l8.8-8.4a5.6 5.6 0 0 0 0-8Z',
@@ -18,7 +21,7 @@ $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('orbit:'+k))??f}catch{return f}};
 function write(k,v){try{localStorage.setItem('orbit:'+k,JSON.stringify(v))}catch{toast('Storage unavailable. Changes only last this session.')}}
-let tab='all',view=read('view','grid'),saved=new Set(read('saved',[])),limit=36,results=[],games=[],snapshot,reading=false,toastId,lastCheck=0;
+let tab='all',view=read('view','grid'),saved=new Set(read('saved',[])),page=1,results=[],games=[],snapshot,reading=false,toastId,lastCheck=0;
 const filterIds=['region','fw','type','size'];
 function toast(t){clearTimeout(toastId);$('#toast').textContent=t;$('#toast').hidden=false;toastId=setTimeout(()=>$('#toast').hidden=true,3200)}
 function toGB(str){const m=str.replace(',','.').match(/([.\d]+)\s*([KMGT])B/i);return m?Number(m[1])*({K:1e-6,M:.001,G:1,T:1000}[m[2].toUpperCase()]):0}
@@ -30,6 +33,7 @@ function enrich(g,i){
  search:(g.title+' '+all).toLowerCase()};
 }
 function accept(data){
+ const initial=!snapshot;
  snapshot=data;games=data.items.map(enrich);
  for(const name of ['region','fw']){
    const el=$('#'+name),prior=el.value;
@@ -38,7 +42,7 @@ function accept(data){
    for(const val of values)el.add(new Option(val,val));
    if(values.includes(prior))el.value=prior;
  }
- render(false);
+ if(initial)restore();else render(false);
 }
 function art(g){
  const img=g.image.startsWith(OrbitCatalog.imageRoot)?'<img loading="lazy" decoding="async" src="'+esc(g.image)+'" alt="">':'';
@@ -60,8 +64,82 @@ function toggleView(v){
  view=v;$('#games').className=v;
  $$('[data-view]').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
 }
+const controls=['q','order',...filterIds];
+const themes={sleeve:{label:'Classic',color:'#f6f4ed',symbol:'moon'},classic:{label:'Sleeve',color:'#0d0e12',symbol:'sun'}};
+function design(name){
+ document.documentElement.dataset.design=name;
+ const {label,color,symbol}=themes[name];
+ $('#design').innerHTML=icon(symbol)+'<span>'+label+'</span>';
+ $('#design').title='Switch to '+label+' design';
+ $('#design').setAttribute('aria-label',$('#design').title);
+ $('meta[name=theme-color]').content=color;
+}
+$('#design').onclick=()=>{
+ const choice=document.documentElement.dataset.design==='classic'?'sleeve':'classic';
+ design(choice);write('design',choice);
+};
+design(document.documentElement.dataset.design==='classic'?'classic':'sleeve');
+function remember(push=false){
+ if(!snapshot)return;
+ const params=new URLSearchParams();
+ if(tab!=='all')params.set('tab',tab);
+ for(const id of controls){
+   const val=$('#'+id).value;
+   if(val && (id!=='order'||val!==(tab==='changes'?'recent':'source')))params.set(id,val);
+ }
+ if(page>1)params.set('page',page);
+ const hash=params.size?'#'+params.toString():'';
+ if(location.hash!==hash)history[push?'pushState':'replaceState'](null,'',location.pathname+location.search+hash);
+}
+function restore(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ tab=['all','changes','saved'].includes(params.get('tab'))?params.get('tab'):'all';
+ markTab();
+ for(const id of controls){
+   const field=$('#'+id);
+   const val=params.get(id)||'';
+   if(id==='q')field.value=val.slice(0,300);
+   else field.value=[...field.options].some(o=>o.value===val)?val:(id==='order'?(tab==='changes'?'recent':'source'):'');
+ }
+ page=Number(params.get('page'))||1;
+ render(false);
+}
+function markTab(){
+ $$('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',b.dataset.tab===tab)});
+}
+function showPage(){
+ const {page:n,pages,start,end,numbers}=OrbitPages.range(results.length,page);
+ page=n;
+ $('#games').innerHTML=results.slice(start,end).map(card).join('');
+ $('#jump').hidden=$('#pager').hidden=pages<=1;
+ $('#pageNumber').innerHTML=Array.from({length:pages},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');
+ $('#pageNumber').value=n;
+ $('#pageCount').textContent=pages;
+ $('#prev').disabled=n===1;$('#next').disabled=n===pages;
+ $('#range').textContent=(start+1).toLocaleString('en')+'–'+end.toLocaleString('en')+' of '+results.length.toLocaleString('en');
+ const arrow=(dir,title,isDisabled)=>'<button data-page="'+(n+dir)+'" aria-label="'+title+'" '+(isDisabled?'disabled':'')+'>'+icon(dir<0?'left':'right')+'</button>';
+ $('#numbers').innerHTML=arrow(-1,'Previous page',n===1)+numbers.map(num=>num===null?'<span aria-hidden="true">…</span>':'<button data-page="'+num+'" aria-label="Page '+num+'" '+(n===num?'aria-current="page"':'')+'>'+num+'</button>').join('')+arrow(1,'Next page',n===pages);
+ refreshHearts();
+}
+function focusResults(){
+ $('#tools').scrollIntoView({block:'start',behavior:'instant'});
+ $('#heading').focus({preventScroll:true});
+}
+function go(n){
+ if(!snapshot||n===page)return;
+ page=n;showPage();remember(true);focusResults();
+}
+$('#pageNumber').onchange=e=>go(Number(e.target.value));
+$('#prev').onclick=()=>go(page-1);
+$('#next').onclick=()=>go(page+1);
+$('#numbers').onclick=e=>{const button=e.target.closest('[data-page]');if(button)go(Number(button.dataset.page))};
+window.addEventListener('popstate',()=>{
+ if(!snapshot)return;
+ if($('#details').open)$('#details').close();
+ restore();
+});
 function render(reset=true){
- if(reset)limit=36;
+ if(reset)page=1;
  const [region,fw,type,size]=filterIds.map(x=>$('#'+x).value),q=$('#q').value.toLowerCase().trim().split(/\s+/);
  const nf=[region,fw,type,size].filter(Boolean).length;
  $('#nf').textContent=nf||'';
@@ -72,15 +150,13 @@ function render(reset=true){
  if(cmp[$('#order').value])results.sort(cmp[$('#order').value]);
  $('#heading').textContent={all:'All games',changes:'Updates',saved:'Saved games'}[tab];
  $('#total').textContent=results.length.toLocaleString('en');
- $('#games').innerHTML=results.slice(0,limit).map(card).join('');
- $('#more').hidden=results.length<=limit;
+ showPage();remember();
  $('#random').disabled=!results.length;
  $('#notice').hidden=!nf&&tab!=='changes';
  $('#notice').textContent=nf?'Filters active. Firmware matches the source tags exactly.': 'Changes since Orbit’s first snapshot. Open a game to see when it changed.';
  $('#empty').hidden=!!results.length;
  const empty=!games.length?['Loading the catalog…','']:nf||q[0]?['No games match','Try a different title, ID or filter.']:tab==='saved'?['No saved games yet','Tap the heart on a game to save it on this device.']:['No changes yet','New and updated games will appear here after the next catalog change.'];
  $('#empty h3').textContent=empty[0];$('#empty p').textContent=empty[1];
- refreshHearts();
 }
 let liveLinks=null;
 function showLinks(g){
@@ -93,9 +169,10 @@ function showLinks(g){
    return;
  }
  if(!groups.length){target.innerHTML='<p>No supported links for this release.</p>';return}
- target.innerHTML=groups.map(({label,hosts})=>'<section><h3>'+esc(label)+'</h3><div class="mirrors">'+
+ const markup=groups.map(({label,hosts})=>'<section><h3>'+esc(label)+'</h3><div class="mirrors">'+
     hosts.map(({host,href})=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(href)+'" aria-label="'+esc(label+' · '+host)+'">'+esc(host)+icon('out')+'</a>').join('')+
     '</div></section>').join('')+'<p>Each host opens Pippo’s protected link in a new tab.</p>';
+ if(target.innerHTML!==markup)target.innerHTML=markup;
 }
 function show(i){
  const g=games[i];if(!g)return;
@@ -103,14 +180,14 @@ function show(i){
  '<p>'+esc([g.size&&'Size '+g.size,g.pkgSize&&'FPKG '+g.pkgSize,g.dlc&&'DLC listed'].filter(Boolean).join('  ·  '))+'</p>'+
  (g.changed?'<p>'+esc(g.event)+' in Orbit on '+new Date(g.changed).toLocaleString()+'</p>':'')+
  '<div id="releaseLinks" aria-live="polite"></div><div class="actions"><button id="copy">Copy '+(g.id?'ID':'title')+'</button><button data-save="'+g.i+'">'+icon('heart')+'<span></span></button></div>';
- showLinks(g);$('#details').dataset.index=g.i;
+ showLinks(g);$('#details').dataset.index=g.i;$('#details').dataset.rev=g.rev;
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(g.id||g.title);$('#copy').textContent='Copied'}catch{$('#copy').textContent=g.id||g.title}};
  refreshHearts();$('#details').setAttribute('aria-labelledby','title');if(!$('#details').open)$('#details').showModal();$('#details').scrollTop=0;
 }
 function clearFilters(){for(const id of filterIds)$('#'+id).value=''}
 function switchTab(t){
  tab=t;$('#order').value=t==='changes'?'recent':'source';$('#q').value='';clearFilters();
- $$('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===t);b.setAttribute('aria-pressed',b.dataset.tab===t)});
+ markTab();
  render();
 }
 document.addEventListener('click',e=>{
@@ -130,12 +207,11 @@ $('#empty button').onclick=()=>switchTab('all');
 $('#random').onclick=()=>{if(results.length)show(results[Math.floor(Math.random()*results.length)].i)};
 $('#close').onclick=()=>$('#details').close();
 $('#details').onclick=e=>{if(e.target===$('#details'))$('#details').close()};
-$('#more').onclick=()=>{const start=limit;limit+=36;$('#games').insertAdjacentHTML('beforeend',results.slice(start,limit).map(card).join(''));$('#more').hidden=results.length<=limit;refreshHearts()};
 $('#q').oninput=()=>render();
-$$('select').forEach(el=>el.onchange=()=>render());
+$$('#order,#tray select').forEach(el=>el.onchange=()=>render());
 document.onkeydown=e=>{if(e.key==='/'&&!$('#details').open&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();$('#q').focus()}};
 async function check(manual=false,retry=false){
- if(reading||($('#details').open&&!retry))return;
+ if(reading)return;
  reading=true;lastCheck=Date.now();$('#sync').disabled=true;$('#status').textContent='Checking…';
  if(retry)showLinks(games[$('#details').dataset.index]);
  try{
@@ -149,7 +225,15 @@ async function check(manual=false,retry=false){
    accept(next);
    if(key){
     const index=games.findIndex(g=>g.key===key);
-    if(index>=0) show(index);else dialog.close();
+    if(index>=0){
+      const current=games[index];
+      if($('#details').dataset.rev!==current.rev)show(index);
+      else {
+        dialog.dataset.index=index;
+        $('#body [data-save]').dataset.save=index;
+        refreshHearts();
+      }
+    }else dialog.close();
    }
   }
   $('#led').className='ok';$('#status').textContent='Up to date';

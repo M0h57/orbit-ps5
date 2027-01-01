@@ -6,6 +6,10 @@ Orbit is an independent, mobile-friendly index of public metadata from [Pippo’
 
 ## Using Orbit
 
+- **Sleeve** is the default layout. Choose **Classic** in the header for the original night landscape. Switch back with **Sleeve**. The design and grid/list preference stay in this browser.
+- Each page holds 25 games. Use the page selector above the games or the numbers below them. The URL keeps your current page, search and filters in its fragment. You can bookmark a filtered page or use Back and Forward. Saved games remain local to your browser.
+
+
 - Search titles, tags or PPSA IDs. Press / to focus the search box.
 - Filter by region, firmware tag, edition or size. Firmware filters match a listed tag and do not guarantee compatibility.
 - Tap a heart to save on this browser. Shuffle picks from the filtered games.
@@ -15,6 +19,8 @@ Orbit is an independent, mobile-friendly index of public metadata from [Pippo’
 ## Automatic updates
 
 The [workflow](.github/workflows/catalog.yml) checks the source at minutes 13 and 43 of every hour. It writes only changed metadata to `site/catalog.json`, commits that file on main and publishes the site with GitHub Pages. No personal access token or server is required. UI changes stay independent of the upstream code.
+
+When Pippo adds a game or changes a link in the source catalog, Orbit detects that record on the next successful check. Only supported host fields and the original protected link formats appear in the details. Links added only to other pages are outside this feed.
 
 The browser starts with the published snapshot and checks the source on load and every ten minutes while visible. Tap the sync icon to check immediately. A failed live check leaves the last loaded catalog available. An upstream rename may appear as a new listing because some different titles share a PPSA ID.
 
