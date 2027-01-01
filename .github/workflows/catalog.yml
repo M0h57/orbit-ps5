@@ -1,0 +1,68 @@
+name: Sync catalog and publish Orbit
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'sync.cjs', '.github/workflows/catalog.yml']
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+    inputs:
+      allow_large_removal:
+        type: boolean
+        description: Accept a verified removal of over 25% of listings
+        default: false
+
+concurrency:
+  group: orbit-pages
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.snapshot.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node --test test.cjs
+      - name: Check the catalog
+        env:
+          ALLOW_LARGE_REMOVAL: ${{ inputs.allow_large_removal }}
+        run: node sync.cjs
+      - name: Commit changed metadata
+        id: snapshot
+        run: |
+          git add -- site/catalog.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Refresh catalog metadata" -- site/catalog.json
+            git push origin HEAD:main
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            exit 0
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.snapshot.outputs.publish == 'true'
+        with:
+          path: site
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
