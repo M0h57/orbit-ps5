@@ -129,3 +129,36 @@
 @media(max-width:1060px){#lock span{display:none}.settings{gap:12px}#lock{width:32px}}
 @media(max-width:815px){#sync #status{display:none}.top{column-gap:14px}.settings{gap:8px}}
 @media(max-width:370px){#design{padding:0 7px;gap:4px}.settings{gap:5px}.top{column-gap:4px}#design svg{display:none}}
+
+/* The version line stays separate from file sizes in both views. */
+:root{--size-ink:#f1f0f7;--old-accent:#ff9c76;--release-panel:#202128}
+[data-design=sleeve]{--size-ink:var(--ink);--old-accent:#ad3619;--release-panel:#efede4}
+#games .meta{flex-wrap:wrap;row-gap:3px}
+.oldHint{display:inline-flex;gap:3px;align-items:center;margin-left:auto;color:var(--old-accent);font:600 12px/1.3 Arial,sans-serif;white-space:nowrap}
+.oldHint svg{width:13px;height:13px}
+.list .oldHint{margin-left:6px}
+.sizes{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-top:7px;font:500 12px/1.4 Arial,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
+.sizes>span{white-space:nowrap}
+.sizes strong{font-weight:700;color:var(--size-ink)}
+#releaseMode{display:flex;gap:3px;clear:both;padding:4px;margin-top:18px;background:var(--release-panel);border:1px solid var(--edge);border-radius:9px}
+#releaseMode button{min-height:40px;padding:4px 8px;flex:1;gap:3px;color:var(--soft);border-radius:6px;font-size:14px}
+#releaseMode button[aria-pressed=true]{background:#393943;color:white;box-shadow:0 1px 3px #14141625}
+[data-design=sleeve] #releaseMode,[data-design=sleeve] #releaseMode button{border-radius:4px}
+[data-design=sleeve] #releaseMode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#releaseMode:not([hidden])+#releaseLinks{border-top:none;margin-top:0}
+.pastRelease{background:var(--release-panel);margin-top:13px;padding:14px;border:1px solid var(--edge);border-radius:10px}
+[data-design=sleeve] .pastRelease{border-radius:4px}
+.releaseLine{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.releaseLine strong{font-size:15px;color:var(--old-accent)}
+.releaseLine time{margin-left:auto;color:var(--soft);font-size:13px}
+.versionText{margin:7px 0 0;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.pastRelease .mirrors{margin-top:12px}
+.retryOld{color:var(--old-accent);padding:10px 0}
+@media(max-width:590px){
+ .sizes{font-size:11.5px;column-gap:8px}
+ .oldHint{font-size:11px}.oldHint svg{width:12px;height:12px}
+ .pastRelease{padding:11px}
+ #releaseMode button{font-size:13px;padding:4px}
+ .releaseLine time{font-size:12px}
+}
+@media(max-width:390px){.sizes{column-gap:6px;font-size:11px}.list .oldHint{margin:0}.pastRelease .mirrors{grid-template-columns:repeat(2,minmax(0,1fr))}}

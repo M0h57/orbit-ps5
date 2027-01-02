@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const crypto=require('node:crypto');
-const {get,merge}=require('./site/catalog.js');
+const {get,merge,archiveEntries,historySource}=require('./site/catalog.js');
 const pack=require('./pack.cjs');
 const target='site/catalog.json';
 const idOf=key=>crypto.createHash('sha256').update(key).digest('hex');
@@ -27,10 +27,13 @@ function update(source,state,now=Date.now(),allowDrop=false){
 }
 async function sync(){
  const last=fs.existsSync(target)?JSON.parse(fs.readFileSync(target,'utf8')):null;
- const catalog=update(await get(),last,Date.now(),process.env.ALLOW_LARGE_REMOVAL==='true');
+ const [source,archive]=await Promise.all([get(),get(historySource)]);
+ const catalog=update(source,last,Date.now(),process.env.ALLOW_LARGE_REMOVAL==='true');
+ catalog.archive=archiveEntries(archive);
  await pack(catalog);
  const state=stateOf(catalog);
- const output='{"version":2,"updated":'+state.updated+',"entries":[\n'+state.entries.map(e=>JSON.stringify(e)).join(',\n')+'\n]}\n';
+ const archiveRevision=idOf(JSON.stringify(catalog.archive));
+ const output='{"version":2,"archiveRevision":"'+archiveRevision+'","updated":'+state.updated+',"entries":[\n'+state.entries.map(e=>JSON.stringify(e)).join(',\n')+'\n]}\n';
  if(!last||fs.readFileSync(target,'utf8')!==output){
    fs.writeFileSync(target+'.tmp',output);
    fs.renameSync(target+'.tmp',target);

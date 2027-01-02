@@ -41,7 +41,7 @@
  async function mount(app,persisted){
    const styles=['style.css','sleeve.css'].map(file=>new Promise((resolve,reject)=>{
      const link=document.createElement('link');
-     link.rel='stylesheet';link.href=file+'?v=5';link.onload=resolve;link.onerror=reject;document.head.append(link);
+     link.rel='stylesheet';link.href=file+'?v=6';link.onload=resolve;link.onerror=reject;document.head.append(link);
    }));
    await Promise.all(styles);
    field.value='';

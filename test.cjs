@@ -103,3 +103,29 @@ test('an encrypted build rejects incorrect passwords and accepts the same stored
    assert(!text.includes(temp)&&!text.includes('PPSA12345')&&!text.includes('id="games"'));
  }
 });
+const {archiveEntries,historyFor,sizes}=require('./site/catalog.js');
+test('archive keeps separate same-version formats and same-date variants, sorted by date',()=>{
+ const href='https://pippo26442999.github.io/link-lock-pippo/#example';
+ const row={version:'v01.000',size:'120GB - Dump',date:'2026-10-01',data_url:href};
+ const raw={' A ':[{...row,date:'2026-01-01'},row,{...row,size:'77GB - FPKG',data_url:href+'2'}]};
+ const live=historyFor('A',new Map(archiveEntries(raw,true))).rows;
+ assert.deepEqual(live.map(x=>x.size),['120GB - Dump','77GB - FPKG','120GB - Dump']);
+ assert.equal(live[0].groups[0].hosts[0].href,href);
+ assert.equal(live[1].groups[0].hosts[0].href,href+'2');
+ assert.equal(live[2].date,'2026-01-01');
+ assert(!JSON.stringify(archiveEntries(raw)).includes('https://'));
+ assert.notDeepEqual(archiveEntries(raw),archiveEntries({A:raw[' A '].map(r=>({...r,data_url:href+'3'}))}));
+ assert.equal(historyFor('A2',new Map(archiveEntries(raw))).rows.length,0);
+ for(const bad of [{},[],null,{A:[null]},{A:'broken'}])assert.throws(()=>archiveEntries(bad));
+});
+test('old title fallback yields to an exact title',()=>{
+ const index=new Map([['Marvels Wolverine',[1]]]);
+ assert.deepEqual(historyFor('Marvels Wolverine Deluxe Edition',index).rows,[1]);
+ index.set('Marvels Wolverine Deluxe Edition',[2]);
+ assert.deepEqual(historyFor('Marvels Wolverine Deluxe Edition',index).rows,[2]);
+});
+test('cards distinguish dump and FPKG sizes and avoid inventing missing sizes',()=>{
+ assert.deepEqual(sizes({size:'125GB',pkgSize:'75GB'}),[['Dump','125GB'],['FPKG','75GB']]);
+ assert.deepEqual(sizes({size:'4MB'}),[['Dump','4MB']]);
+ assert.deepEqual(sizes({size:'7GB',pkg:true}),[['Dump','7GB'],['FPKG','—']]);
+});

@@ -71,11 +71,49 @@ const OrbitCatalog = (() => {
     if(result.length===1 && result[0].label==='Other links')result[0].label='Downloads';
     return result;
   }
+  const historySource=source.replace('/exFAT.json','/old_updates.json');
+  // The archive is keyed by display title. These older titles no longer
+  // exactly match their current editions. Never guess from a shared PPSA ID.
+  const aliases=new Map([
+    ['Marvels Wolverine Deluxe Edition','Marvels Wolverine'],
+    ['WWE 2K26 Monday Night War Edition','WWE 2K26'],
+    ['The Last of Us Part II Remastered Deluxe Edition','Part II Remastered']
+  ]);
+  function archiveEntries(raw,includeLinks=false){
+    if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Object.keys(raw).length)
+      throw Error('Invalid release archive');
+    const result=new Map();
+    for(const [key,rows] of Object.entries(raw)){
+      if(!Array.isArray(rows))throw Error('Expected a release list');
+      const name=key.trim();
+      const entries=result.get(name)||[];
+      for(const row of rows){
+        if(!row||typeof row.version!=='string'||typeof row.size!=='string'||typeof row.date!=='string')
+          throw Error('Invalid release entry');
+        const entry={version:row.version.trim().slice(0,400),date:row.date.slice(0,32),size:row.size.trim().slice(0,100),rev:revision(row)};
+        if(includeLinks)entry.groups=links(row);
+        entries.push(entry);
+      }
+      if(entries.length)result.set(name,entries.sort((a,b)=>b.date.localeCompare(a.date)));
+    }
+    if(!result.size)throw Error('Empty release archive');
+    return [...result];
+  }
+  function historyFor(title,index){
+    const name=index.has(title)?title:aliases.get(title);
+    return {name,rows:index.get(name)||[]};
+  }
+  function sizes(game){
+    const parts=[];
+    if(game.size)parts.push(['Dump',game.size]);
+    if(game.pkgSize||game.pkg)parts.push(['FPKG',game.pkgSize||'—']);
+    return parts;
+  }
   async function get(url=source) {
     const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(25000),credentials:'omit',referrerPolicy:'no-referrer'});
     if (!r.ok) throw Error('HTTP '+r.status);
     return r.json();
   }
-  return {get,merge,parse,source,imageRoot,links};
+  return {get,merge,parse,source,imageRoot,links,archiveEntries,historySource,historyFor,sizes};
 })();
 if (typeof module!=='undefined') module.exports=OrbitCatalog;
